@@ -1,0 +1,4051 @@
+﻿
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Writeups HTB - PortSwigger - pwn.college - CTF">
+      
+      
+        <meta name="author" content="CryptoGate">
+      
+      
+        <link rel="canonical" href="https://cryptogate-hub.github.io/cyber-writeups/tryhackme/rooms/snort/">
+      
+      
+        <link rel="prev" href="../../">
+      
+      
+        <link rel="next" href="../../../web-security/portswigger/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Snort - CryptoGate - Cyber Writeups</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CryptoGate - Cyber Writeups">
+  <meta property="og:title" content="Snort - CryptoGate">
+  <meta property="og:description" content="Documentation de mes labs en cybersécurité : HTB, PortSwigger, pwn.college, CTF et labo Active Directory.">
+  <meta property="og:url" content="https://cryptogate-hub.github.io/cyber-writeups/tryhackme/rooms/snort/">
+  <meta property="og:image" content="https://cryptogate-hub.github.io/cyber-writeups/assets/og-banner.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta name="twitter:card" content="summary_large_image">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tryhackme-snort" class="md-skip">
+          Aller au contenu
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../../.." title="CryptoGate - Cyber Writeups" class="md-header__button md-logo" aria-label="CryptoGate - Cyber Writeups" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.3v3.5c0 .6-.6 1.2-1.3 1.2H9.2c-.6 0-1.2-.6-1.2-1.3v-3.5c0-.6.6-1.2 1.2-1.2V9.5C9.2 8.1 10.6 7 12 7m0 1.2c-.8 0-1.5.5-1.5 1.3V11h3V9.5c0-.8-.7-1.3-1.5-1.3"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CryptoGate - Cyber Writeups
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Snort
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode clair"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mode clair" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Mode sombre"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mode sombre" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Rechercher" placeholder="Rechercher" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Recherche">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Effacer" aria-label="Effacer" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initialisation de la recherche
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/CryptoGate-hub/cyber-writeups" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    CryptoGate-hub/cyber-writeups
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../htb/" class="md-tabs__link">
+          
+  
+  
+  Hack The Box
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  TryHackMe
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../web-security/portswigger/" class="md-tabs__link">
+          
+  
+  
+  Web Security
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../linux-luminarium/" class="md-tabs__link">
+          
+  
+  
+  Linux et Systems
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../labo/" class="md-tabs__link">
+          
+  
+  
+  Labo Perso
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../ctf/" class="md-tabs__link">
+          
+  
+  
+  CTF
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="CryptoGate - Cyber Writeups" class="md-nav__button md-logo" aria-label="CryptoGate - Cyber Writeups" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5zm0 6c1.4 0 2.8 1.1 2.8 2.5V11c.6 0 1.2.6 1.2 1.3v3.5c0 .6-.6 1.2-1.3 1.2H9.2c-.6 0-1.2-.6-1.2-1.3v-3.5c0-.6.6-1.2 1.2-1.2V9.5C9.2 8.1 10.6 7 12 7m0 1.2c-.8 0-1.5.5-1.5 1.3V11h3V9.5c0-.8-.7-1.3-1.5-1.3"/></svg>
+
+    </a>
+    CryptoGate - Cyber Writeups
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/CryptoGate-hub/cyber-writeups" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    CryptoGate-hub/cyber-writeups
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accueil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hack The Box
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hack The Box
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Starting Point
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Starting Point
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/01-meow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 Meow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/02-fawn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 Fawn
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/03-dancing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 Dancing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/04-redeemer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 Redeemer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/05-appointment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 Appointment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/06-sequel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 Sequel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/07-oasis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 Oasis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/08-responder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 Responder
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/09-three/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 Three
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/10-vaccine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Vaccine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/11-oopsie/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Oopsie
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/12-archetype/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Archetype
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/starting-point/labs/13-unified/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13 Unified
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machines
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Machines
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/machines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/machines/cap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/machines/orion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Orion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/machines/nexus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nexus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/machines/reactor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reactor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sherlocks DFIR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sherlocks DFIR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/sherlocks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/sherlocks/brutus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brutus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/sherlocks/unit42/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unit42
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/sherlocks/campfire-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Campfire-1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/sherlocks/campfire-2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Campfire-2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Challenges
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Challenges
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/first-contact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/flag-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flag Command
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/low-logic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Low Logic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/opensecret/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenSecret
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/social-media-investigation-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Social Media Investigation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/spookypass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SpookyPass
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/the-puppet-master/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The Puppet Master
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../htb/challenges/webvault-time-machine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebVault Time Machine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TryHackMe
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    TryHackMe
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Snort
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Snort
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contexte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📖 Contexte
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-2-mise-en-place-de-la-vm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔎 Task 2 — Mise en place de la VM
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔎 Task 2 — Mise en place de la VM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#environnement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environnement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-3-introduction-a-idsips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🛡️ Task 3 — Introduction à IDS/IPS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-4-premiere-interaction-avec-snort" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔎 Task 4 — Première interaction avec Snort
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🔎 Task 4 — Première interaction avec Snort">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#verifier-la-version-de-snort" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vérifier la version de Snort
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tester-une-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tester une configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tableau-recapitulatif" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tableau récapitulatif
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-5-mode-1-sniffer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        👃 Task 5 — Mode 1 : Sniffer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="👃 Task 5 — Mode 1 : Sniffer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-principales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options principales
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commandes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commandes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-6-mode-2-packet-logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🗂️ Task 6 — Mode 2 : Packet Logger
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🗂️ Task 6 — Mode 2 : Packet Logger">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-principales_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options principales
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generer-les-logs-en-mode-ascii" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Générer les logs en mode ASCII
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lire-un-log-binaire" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lire un log binaire
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tableau-recapitulatif_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tableau récapitulatif
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-7-mode-3-idsips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🚨 Task 7 — Mode 3 : IDS/IPS
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🚨 Task 7 — Mode 3 : IDS/IPS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-principales_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options principales
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modes-dalerte-a" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modes d'alerte (-A)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mode-ips-inline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mode IPS (inline)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exercice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercice
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-8-mode-4-pcap-investigation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📦 Task 8 — Mode 4 : PCAP Investigation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📦 Task 8 — Mode 4 : PCAP Investigation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#options-principales_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options principales
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#commande-de-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commande de base
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tableau-recapitulatif_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tableau récapitulatif
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-9-structure-des-regles-snort" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✍️ Task 9 — Structure des règles Snort
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="✍️ Task 9 — Structure des règles Snort">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#anatomie-dune-regle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Anatomie d'une règle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-de-regle-utiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options de règle utiles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ou-ecrire-les-regles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Où écrire les règles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#q1-filtrer-lip-id-35369" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q1 — Filtrer l'IP ID 35369
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#q2-paquets-avec-le-flag-syn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q2 — Paquets avec le flag SYN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#q3-paquets-avec-push-ack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q3 — Paquets avec Push-Ack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#q4-paquets-udp-avec-meme-ip-source-et-destination" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q4 — Paquets UDP avec même IP source et destination
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#q5-option-a-changer-apres-modification-dune-regle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q5 — Option à changer après modification d'une règle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tableau-recapitulatif_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tableau récapitulatif
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-10-snort2-operation-logic-points-a-retenir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 Task 10 — Snort2 Operation Logic : points à retenir
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="🧠 Task 10 — Snort2 Operation Logic : points à retenir">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#composants-de-snort" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Composants de Snort
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#types-de-regles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Types de règles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lecture-de-snortconf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lecture de snort.conf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modules-daq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modules DAQ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#task-11-conclusion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🏁 Task 11 — Conclusion
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recapitulatif-des-reponses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🗝️ Récapitulatif des réponses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#points-cles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 Points clés
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Web Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Web Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../web-security/portswigger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PortSwigger Labs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../web-security/notes-perso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notes perso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux et Systems
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Linux et Systems
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../linux-luminarium/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux Luminarium
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Labo Perso
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Labo Perso
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../labo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vue d ensemble
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Active Directory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Active Directory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../labo/ad-kerberoasting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kerberoasting + Detection Wazuh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../labo/purple-team-ad-lab/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Purple Team AD Lab (BloodHound)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CTF
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    CTF
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../ctf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Challenges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<p><a href="../../../">🏠 Accueil</a> › <a href="../../">TryHackMe</a> › Snort</p>
+<h1 id="tryhackme-snort">🐷 TryHackMe — Snort<a class="headerlink" href="#tryhackme-snort" title="Permanent link">&para;</a></h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Plateforme</strong></td>
+<td>TryHackMe</td>
+</tr>
+<tr>
+<td><strong>Room</strong></td>
+<td>Snort</td>
+</tr>
+<tr>
+<td><strong>Difficulté</strong></td>
+<td>🟩 Easy</td>
+</tr>
+<tr>
+<td><strong>Catégorie</strong></td>
+<td>Blue Team · IDS/IPS · Analyse réseau</td>
+</tr>
+<tr>
+<td><strong>Outils</strong></td>
+<td><code>snort</code> · <code>tcpdump</code> (lecture de PCAP) · <code>nano</code></td>
+</tr>
+<tr>
+<td><strong>Objectif</strong></td>
+<td>Apprendre à utiliser Snort dans ses 4 modes (sniffer, logger, IDS/IPS, PCAP) et à écrire des règles</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ Writeup à but strictement éducatif. Les chemins et les numéros de log (<code>snort.log.XXXXXXXXXX</code>) peuvent varier d'une VM à l'autre.</p>
+</blockquote>
+<hr />
+<h2 id="contexte">📖 Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
+<p>Snort est un IDS/IPS open source (Cisco). Il inspecte le trafic réseau et le compare à un jeu de <strong>règles</strong> pour détecter ou bloquer des comportements suspects.</p>
+<ul>
+<li><strong>IDS</strong> (Intrusion Detection System) : observe et alerte, ne touche pas au trafic.</li>
+<li><strong>IPS</strong> (Intrusion Prevention System) : placé <em>en ligne</em>, peut aussi <strong>bloquer</strong> ce qu'il détecte.</li>
+</ul>
+<p>La room est organisée autour de 4 modes d'utilisation et de la syntaxe des règles :</p>
+<pre class="mermaid"><code>flowchart LR
+    A[Trafic réseau / PCAP] --&gt; B{Mode Snort}
+    B --&gt;|-v -d -e -X| C[1. Sniffer&lt;br/&gt;affichage à l'écran]
+    B --&gt;|-l -K ASCII| D[2. Packet Logger&lt;br/&gt;écriture sur disque]
+    B --&gt;|-c snort.conf -A| E[3. IDS/IPS&lt;br/&gt;règles + alertes]
+    B --&gt;|-r / --pcap-*| F[4. PCAP Investigation&lt;br/&gt;analyse hors ligne]
+    E --&gt; G[Règles local.rules&lt;br/&gt;alert proto src dst options]
+    F --&gt; G</code></pre>
+<hr />
+<h2 id="task-2-mise-en-place-de-la-vm">🔎 Task 2 — Mise en place de la VM<a class="headerlink" href="#task-2-mise-en-place-de-la-vm" title="Permanent link">&para;</a></h2>
+<h3 id="environnement">Environnement<a class="headerlink" href="#environnement" title="Permanent link">&para;</a></h3>
+<p>La VM est lancée depuis TryHackMe (split view). Les fichiers d'exercices sont dans :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>~/Desktop/Task-Exercises
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ls
+</code></pre></div>
+<p>Un <strong>générateur de trafic</strong> est disponible dans <code>Task-Exercises</code>. Il sert à produire du trafic pour chaque exercice : on le lance avec <code>sudo</code>, un menu s'ouvre, on choisit <code>TASK-X Exercise</code>, puis un terminal affiche le flux.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>./traffic-generator.sh
+</code></pre></div>
+<blockquote>
+<p>Chaque flux est prévu pour <strong>un exercice précis</strong> : lance Snort <strong>avant</strong> le script, et ne coupe pas Snort tant que le script n'est pas terminé.</p>
+</blockquote>
+<p>Le dossier <code>Task-Exercises</code> contient deux sous-dossiers : <code>Config-Sample</code> (exemples de fichiers de configuration, Snort est installé dans <code>/etc/snort</code>) et <code>Exercise-Files</code> (un dossier par task avec pcap, logs et règles).</p>
+<hr />
+<h2 id="task-3-introduction-a-idsips">🛡️ Task 3 — Introduction à IDS/IPS<a class="headerlink" href="#task-3-introduction-a-idsips" title="Permanent link">&para;</a></h2>
+<p>Task de cours avec 7 questions. Les notions à retenir :</p>
+<table>
+<thead>
+<tr>
+<th>Sigle</th>
+<th>Signification</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HIDS</strong></td>
+<td>Host-based IDS</td>
+<td>Détecte sur <strong>une machine</strong></td>
+</tr>
+<tr>
+<td><strong>NIDS</strong></td>
+<td>Network-based IDS</td>
+<td>Détecte sur <strong>le réseau</strong></td>
+</tr>
+<tr>
+<td><strong>HIPS</strong></td>
+<td>Host-based IPS</td>
+<td>Détecte <strong>et bloque</strong> sur une machine</td>
+</tr>
+<tr>
+<td><strong>NIPS</strong></td>
+<td>Network-based IPS</td>
+<td>Détecte <strong>et bloque</strong> sur le réseau</td>
+</tr>
+<tr>
+<td><strong>NBA</strong></td>
+<td>Network Behaviour Analysis</td>
+<td>Détecte les <strong>anomalies</strong> par rapport à un comportement normal</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type qui arrête les menaces sur une machine locale</td>
+<td><code>HIPS</code></td>
+</tr>
+<tr>
+<td>Type qui détecte les menaces sur un réseau local</td>
+<td><code>NIDS</code></td>
+</tr>
+<tr>
+<td>Type qui détecte les menaces sur une machine locale</td>
+<td><code>HIDS</code></td>
+</tr>
+<tr>
+<td>Type qui arrête les menaces sur un réseau local</td>
+<td><code>NIPS</code></td>
+</tr>
+<tr>
+<td>Solution qui détecte les anomalies sur le réseau</td>
+<td><code>NBA</code></td>
+</tr>
+<tr>
+<td>Selon la description officielle, quel type de NIPS est Snort ?</td>
+<td><code>full-blown</code></td>
+</tr>
+<tr>
+<td>Autre nom de la période d'entraînement du NBA</td>
+<td><code>baselining</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="task-4-premiere-interaction-avec-snort">🔎 Task 4 — Première interaction avec Snort<a class="headerlink" href="#task-4-premiere-interaction-avec-snort" title="Permanent link">&para;</a></h2>
+<h3 id="verifier-la-version-de-snort">Vérifier la version de Snort<a class="headerlink" href="#verifier-la-version-de-snort" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>snort<span class="w"> </span>-V
+</code></pre></div>
+<p><code>-V</code> affiche la version et le numéro de build (ligne <code>Version 2.9.7.0 GRE (Build ...)</code>).</p>
+<h3 id="tester-une-configuration">Tester une configuration<a class="headerlink" href="#tester-une-configuration" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snort.conf<span class="w"> </span>-T
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c</code></td>
+<td>Fichier de configuration à utiliser</td>
+</tr>
+<tr>
+<td><code>-T</code></td>
+<td>Mode <strong>test</strong> : valide la config sans lancer l'analyse</td>
+</tr>
+</tbody>
+</table>
+<p>La sortie liste notamment le <strong>nombre de règles chargées</strong>. On refait la même chose avec la seconde config fournie :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snortv2.conf<span class="w"> </span>-T
+</code></pre></div>
+<h3 id="tableau-recapitulatif">Tableau récapitulatif<a class="headerlink" href="#tableau-recapitulatif" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Commande</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Numéro de build</td>
+<td><code>snort -V</code></td>
+<td><code>149</code></td>
+</tr>
+<tr>
+<td>Règles chargées (<code>snort.conf</code>)</td>
+<td><code>snort -c /etc/snort/snort.conf -T</code></td>
+<td><code>4151</code></td>
+</tr>
+<tr>
+<td>Règles chargées (<code>snortv2.conf</code>)</td>
+<td><code>snort -c /etc/snort/snortv2.conf -T</code></td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="task-5-mode-1-sniffer">👃 Task 5 — Mode 1 : Sniffer<a class="headerlink" href="#task-5-mode-1-sniffer" title="Permanent link">&para;</a></h2>
+<p>Le mode sniffer lit le trafic en direct et l'affiche dans le terminal, comme <code>tcpdump</code>.</p>
+<h3 id="options-principales">Options principales<a class="headerlink" href="#options-principales" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-v</code></td>
+<td>Verbose : en-têtes TCP/IP uniquement</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>Affiche aussi la charge utile (payload)</td>
+</tr>
+<tr>
+<td><code>-e</code></td>
+<td>Affiche les en-têtes de la couche liaison (Ethernet)</td>
+</tr>
+<tr>
+<td><code>-X</code></td>
+<td>Affiche le paquet complet en hexadécimal</td>
+</tr>
+<tr>
+<td><code>-i &lt;iface&gt;</code></td>
+<td>Interface à écouter (ex. <code>eth0</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="commandes">Commandes<a class="headerlink" href="#commandes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># En-têtes TCP/IP</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-v
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># En-têtes + payload</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-vd
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Tout : en-têtes + payload + couche 2</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-vde
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Paquet complet en hexa</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-X
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Spécifier l'interface</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-v<span class="w"> </span>-i<span class="w"> </span>eth0
+</code></pre></div>
+<p>On lance Snort, puis on exécute le générateur de trafic pour voir les paquets défiler. <code>Ctrl+C</code> arrête la capture et affiche le <strong>résumé</strong> (paquets reçus, par protocole, etc.).</p>
+<p><strong>Réponse :</strong> aucune question à saisir, il suffit de cliquer sur <strong>Check</strong>.</p>
+<hr />
+<h2 id="task-6-mode-2-packet-logger">🗂️ Task 6 — Mode 2 : Packet Logger<a class="headerlink" href="#task-6-mode-2-packet-logger" title="Permanent link">&para;</a></h2>
+<p>Ici Snort <strong>écrit</strong> les paquets sur le disque au lieu de les afficher.</p>
+<h3 id="options-principales_1">Options principales<a class="headerlink" href="#options-principales_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-l &lt;dir&gt;</code></td>
+<td>Répertoire de logs (<code>-l .</code> = répertoire courant)</td>
+</tr>
+<tr>
+<td><code>-K ASCII</code></td>
+<td>Logs lisibles : un dossier par IP, un fichier par flux</td>
+</tr>
+<tr>
+<td><code>-r &lt;fichier&gt;</code></td>
+<td><strong>Lire</strong> un fichier de log/PCAP</td>
+</tr>
+<tr>
+<td><code>-n &lt;N&gt;</code></td>
+<td>S'arrêter après N paquets</td>
+</tr>
+<tr>
+<td><code>-dev</code></td>
+<td>Raccourci pour <code>-d -e -v</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>sudo</code> est nécessaire : sans lui, Snort ne peut pas écrire les logs.</p>
+</blockquote>
+<h3 id="generer-les-logs-en-mode-ascii">Générer les logs en mode ASCII<a class="headerlink" href="#generer-les-logs-en-mode-ascii" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">cd</span><span class="w"> </span>~/Desktop/Task-Exercises/Exercise-Files/TASK-6<span class="w">   </span><span class="c1"># chemin à adapter</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-dev<span class="w"> </span>-K<span class="w"> </span>ASCII<span class="w"> </span>-l<span class="w"> </span>.
+</code></pre></div>
+<p>On lance ensuite le générateur de trafic (<code>TASK-6 Exercise</code>), on attend la fin, puis <code>Ctrl+C</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ls
+</code></pre></div>
+<p>Snort a créé un dossier par adresse IP. Dans chaque dossier, un fichier par flux, nommé <code>PROTO:portsrc-portdst</code> (par exemple <code>UDP:3009-53</code>).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">cd</span><span class="w"> </span><span class="m">145</span>.254.160.237
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ls
+</code></pre></div>
+<p><strong>Q1 — Port source utilisé pour joindre le port 53 : <code>3009</code></strong> (fichier <code>UDP:3009-53</code>).</p>
+<h3 id="lire-un-log-binaire">Lire un log binaire<a class="headerlink" href="#lire-un-log-binaire" title="Permanent link">&para;</a></h3>
+<p>Sans <code>-K ASCII</code>, Snort écrit un fichier binaire <code>snort.log.&lt;timestamp&gt;</code> lisible avec <code>-r</code> :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-r<span class="w"> </span>snort.log.1640048004<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<p><code>-n 10</code> limite la lecture aux <strong>10 premiers paquets</strong>, ce qui permet de s'arrêter exactement sur le paquet voulu.</p>
+<p><strong>Q2 — IP ID du 10e paquet</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-r<span class="w"> </span>snort.log.1640048004<span class="w"> </span>-n<span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<p>On lit le champ <code>ID:</code> de l'en-tête IP du <strong>dernier</strong> paquet affiché → <code>49313</code>.</p>
+<p><strong>Q3 — Referer du 4e paquet</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-r<span class="w"> </span>snort.log.1640048004<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>-dv
+</code></pre></div>
+<p>L'option <code>-d</code> fait apparaître le payload HTTP, où se trouve l'en-tête <code>Referer:</code> → <code>http://www.ethereal.com/development.html</code>.</p>
+<p><strong>Q4 — Numéro d'acquittement (Ack) du 8e paquet</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-r<span class="w"> </span>snort.log.1640048004<span class="w"> </span>-n<span class="w"> </span><span class="m">8</span>
+</code></pre></div>
+<p>On lit <code>Ack:</code> dans l'en-tête TCP du dernier paquet → <code>0x38AFFFF3</code>.</p>
+<p><strong>Q5 — Nombre de paquets TCP port 80</strong></p>
+<p>Snort accepte les filtres <strong>BPF</strong>, comme <code>tcpdump</code> :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-r<span class="w"> </span>snort.log.1640048004<span class="w"> </span><span class="s1">'tcp and port 80'</span>
+</code></pre></div>
+<p>Le résumé final donne le nombre de paquets TCP traités → <code>41</code>.</p>
+<h3 id="tableau-recapitulatif_1">Tableau récapitulatif<a class="headerlink" href="#tableau-recapitulatif_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Port source</td>
+<td><code>3009</code></td>
+</tr>
+<tr>
+<td>IP ID du 10e paquet</td>
+<td><code>49313</code></td>
+</tr>
+<tr>
+<td>Referer du 4e paquet</td>
+<td><code>http://www.ethereal.com/development.html</code></td>
+</tr>
+<tr>
+<td>Ack du 8e paquet</td>
+<td><code>0x38AFFFF3</code></td>
+</tr>
+<tr>
+<td>Paquets TCP port 80</td>
+<td><code>41</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="task-7-mode-3-idsips">🚨 Task 7 — Mode 3 : IDS/IPS<a class="headerlink" href="#task-7-mode-3-idsips" title="Permanent link">&para;</a></h2>
+<p>On charge un fichier de configuration (donc des règles) et Snort génère des <strong>alertes</strong>.</p>
+<h3 id="options-principales_2">Options principales<a class="headerlink" href="#options-principales_2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c &lt;conf&gt;</code></td>
+<td>Fichier de configuration</td>
+</tr>
+<tr>
+<td><code>-T</code></td>
+<td>Tester la config</td>
+</tr>
+<tr>
+<td><code>-N</code></td>
+<td>Désactive le logging des paquets (alertes seules)</td>
+</tr>
+<tr>
+<td><code>-D</code></td>
+<td>Lance Snort en arrière-plan (daemon)</td>
+</tr>
+<tr>
+<td><code>-A &lt;mode&gt;</code></td>
+<td>Mode d'alerte</td>
+</tr>
+<tr>
+<td><code>-q</code></td>
+<td>Quiet : n'affiche pas la bannière</td>
+</tr>
+</tbody>
+</table>
+<h3 id="modes-dalerte-a">Modes d'alerte (<code>-A</code>)<a class="headerlink" href="#modes-dalerte-a" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Comportement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>console</code></td>
+<td>Alerte courte à l'écran</td>
+</tr>
+<tr>
+<td><code>cmg</code></td>
+<td>Alerte + en-têtes + payload en hexa/texte</td>
+</tr>
+<tr>
+<td><code>fast</code></td>
+<td>Alerte courte dans un fichier <code>alert</code></td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>Alerte complète dans un fichier <code>alert</code></td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>Pas d'alerte</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mode-ips-inline">Mode IPS (inline)<a class="headerlink" href="#mode-ips-inline" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snort.conf<span class="w"> </span>-q<span class="w"> </span>-Q<span class="w"> </span>--daq<span class="w"> </span>afpacket<span class="w"> </span>-i<span class="w"> </span>eth0:eth1<span class="w"> </span>-A<span class="w"> </span>full
+</code></pre></div>
+<ul>
+<li><code>-Q</code> : active le mode inline.</li>
+<li><code>--daq afpacket</code> : module d'acquisition de données (DAQ) pour relier deux interfaces.</li>
+<li>Pour <strong>bloquer</strong>, les règles doivent utiliser <code>drop</code> / <code>reject</code> au lieu de <code>alert</code>.</li>
+</ul>
+<h3 id="exercice">Exercice<a class="headerlink" href="#exercice" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">cd</span><span class="w"> </span>~/Desktop/Task-Exercises/Exercise-Files/TASK-7<span class="w">   </span><span class="c1"># chemin à adapter</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snort.conf<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>
+</code></pre></div>
+<p>Puis on lance le générateur de trafic (<code>TASK-7 Exercise</code>) et on exploite le <strong>résumé</strong> et le fichier <code>alert</code> produits.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nombre de méthodes HTTP GET détectées</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td>Question suivante</td>
+<td>Pas de réponse, <strong>Check</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="task-8-mode-4-pcap-investigation">📦 Task 8 — Mode 4 : PCAP Investigation<a class="headerlink" href="#task-8-mode-4-pcap-investigation" title="Permanent link">&para;</a></h2>
+<p>On rejoue des captures existantes. C'est le mode le plus utile en analyse post-incident.</p>
+<h3 id="options-principales_3">Options principales<a class="headerlink" href="#options-principales_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-r &lt;pcap&gt;</code></td>
+<td>Lire un fichier PCAP</td>
+</tr>
+<tr>
+<td><code>--pcap-list="a.pcap b.pcap"</code></td>
+<td>Lire <strong>plusieurs</strong> fichiers à la suite</td>
+</tr>
+<tr>
+<td><code>--pcap-show</code></td>
+<td>Afficher le nom du fichier en cours de lecture</td>
+</tr>
+<tr>
+<td><code>--pcap-dir=&lt;dir&gt;</code></td>
+<td>Lire tous les PCAP d'un dossier</td>
+</tr>
+<tr>
+<td><code>--pcap-filter="*.pcap"</code></td>
+<td>Filtrer les fichiers à lire</td>
+</tr>
+<tr>
+<td><code>--pcap-loop &lt;N&gt;</code></td>
+<td>Rejouer N fois</td>
+</tr>
+</tbody>
+</table>
+<h3 id="commande-de-base">Commande de base<a class="headerlink" href="#commande-de-base" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="nb">cd</span><span class="w"> </span>~/Desktop/Task-Exercises/Exercise-Files/TASK-8<span class="w">   </span><span class="c1"># chemin à adapter</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snort.conf<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>-r<span class="w"> </span>mx-1.pcap
+</code></pre></div>
+<p>À la fin, Snort affiche un <strong>résumé</strong> : on y lit le nombre d'alertes, de segments TCP en file, de headers HTTP extraits, etc. Le fichier <code>alert</code> généré dans le dossier (<code>-l .</code>) permet ensuite de détailler.</p>
+<h3 id="questions">Questions<a class="headerlink" href="#questions" title="Permanent link">&para;</a></h3>
+<p><strong>Q1 — Alertes sur <code>mx-1.pcap</code> (config par défaut) : <code>170</code></strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snort.conf<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>-r<span class="w"> </span>mx-1.pcap
+</code></pre></div>
+<p>Dans le résumé, on repère la section <code>Action Stats</code> → <code>Alerts</code>.</p>
+<p><strong>Q2 — TCP Segments Queued : <code>18</code></strong></p>
+<p>Même exécution, on lit la section <strong>Stream</strong> du résumé (<code>Segments Queued</code>).</p>
+<p><strong>Q3 — HTTP response headers extraits : <code>3</code></strong></p>
+<p>Même exécution, section <strong>HTTP Inspect</strong> (<code>HTTP response headers extracted</code>).</p>
+<p><strong>Q4 — Alertes sur <code>mx-1.pcap</code> avec <code>snortv2.conf</code> : <code>68</code></strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snortv2.conf<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>-r<span class="w"> </span>mx-1.pcap
+</code></pre></div>
+<blockquote>
+<p>Moins d'alertes qu'avec la config par défaut : <code>snortv2.conf</code> charge beaucoup moins de règles.</p>
+</blockquote>
+<p><strong>Q5 — Alertes sur <code>mx-2.pcap</code> (config par défaut) : <code>340</code></strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snort.conf<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>-r<span class="w"> </span>mx-2.pcap
+</code></pre></div>
+<p><strong>Q6 — Paquets TCP détectés sur <code>mx-2.pcap</code> : <code>82</code></strong></p>
+<p>Même exécution, section de répartition par protocole du résumé.</p>
+<p><strong>Q7 — Alertes sur <code>mx-2.pcap</code> + <code>mx-3.pcap</code> : <code>1020</code></strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>/etc/snort/snort.conf<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>--pcap-list<span class="o">=</span><span class="s2">"mx-2.pcap mx-3.pcap"</span>
+</code></pre></div>
+<h3 id="tableau-recapitulatif_2">Tableau récapitulatif<a class="headerlink" href="#tableau-recapitulatif_2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alertes <code>mx-1</code> (défaut)</td>
+<td><code>170</code></td>
+</tr>
+<tr>
+<td>TCP Segments Queued</td>
+<td><code>18</code></td>
+</tr>
+<tr>
+<td>HTTP response headers</td>
+<td><code>3</code></td>
+</tr>
+<tr>
+<td>Alertes <code>mx-1</code> avec <code>snortv2.conf</code></td>
+<td><code>68</code></td>
+</tr>
+<tr>
+<td>Alertes <code>mx-2</code></td>
+<td><code>340</code></td>
+</tr>
+<tr>
+<td>Paquets TCP <code>mx-2</code></td>
+<td><code>82</code></td>
+</tr>
+<tr>
+<td>Alertes <code>mx-2</code> + <code>mx-3</code></td>
+<td><code>1020</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>💡 Entre deux exécutions, pense à vider les logs (<code>rm -f alert snort.log.*</code>), sinon le fichier <code>alert</code> s'accumule et on s'emmêle dans les comptes.</p>
+</blockquote>
+<hr />
+<h2 id="task-9-structure-des-regles-snort">✍️ Task 9 — Structure des règles Snort<a class="headerlink" href="#task-9-structure-des-regles-snort" title="Permanent link">&para;</a></h2>
+<h3 id="anatomie-dune-regle">Anatomie d'une règle<a class="headerlink" href="#anatomie-dune-regle" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>alert tcp any any &lt;&gt; any 80 (msg:"Exemple"; flags:S; sid:100001; rev:1;)
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>└─┬─┘ └┬┘ └┬┘ └┬┘ └┬┘ └┬┘ └──────────────────┬───────────────────────┘
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>action proto IP  port dir IP port         options
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Action</strong></td>
+<td><code>alert</code>, <code>log</code>, <code>pass</code>, <code>drop</code>, <code>reject</code>...</td>
+</tr>
+<tr>
+<td><strong>Protocole</strong></td>
+<td><code>tcp</code>, <code>udp</code>, <code>icmp</code>, <code>ip</code></td>
+</tr>
+<tr>
+<td><strong>IP / port source</strong></td>
+<td><code>any</code>, une IP, un CIDR, <code>!IP</code> pour exclure</td>
+</tr>
+<tr>
+<td><strong>Direction</strong></td>
+<td><code>-&gt;</code> (un sens), <code>&lt;&gt;</code> (bidirectionnel)</td>
+</tr>
+<tr>
+<td><strong>IP / port destination</strong></td>
+<td>idem</td>
+</tr>
+<tr>
+<td><strong>Options</strong></td>
+<td>Entre parenthèses, séparées par <code>;</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="options-de-regle-utiles">Options de règle utiles<a class="headerlink" href="#options-de-regle-utiles" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>msg</code></td>
+<td>Message affiché dans l'alerte</td>
+</tr>
+<tr>
+<td><code>sid</code></td>
+<td>Identifiant unique : <code>≤ 99</code> réservés, <code>100–999 999</code> règles livrées avec Snort, <code>≥ 1 000 000</code> règles créées par l'utilisateur (la room utilise <code>100001+</code> dans ses exemples)</td>
+</tr>
+<tr>
+<td><code>rev</code></td>
+<td><strong>Numéro de révision</strong> de la règle (versionnage)</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>Champ IP ID</td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>Flags TCP (<code>S</code>, <code>A</code>, <code>PA</code>, <code>F</code>...)</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td>Chaîne à rechercher dans le payload</td>
+</tr>
+<tr>
+<td><code>sameip</code></td>
+<td>Source et destination identiques</td>
+</tr>
+<tr>
+<td><code>dsize</code></td>
+<td>Taille du payload</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ou-ecrire-les-regles">Où écrire les règles<a class="headerlink" href="#ou-ecrire-les-regles" title="Permanent link">&para;</a></h3>
+<p>Dans la room, le dossier <code>TASK-9</code> contient déjà un <code>local.rules</code> et le <code>task9.pcap</code>. On édite ce fichier, puis on teste <strong>uniquement ces règles</strong> sur la capture :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="nb">cd</span><span class="w"> </span>~/Desktop/Task-Exercises/Exercise-Files/TASK-9<span class="w">   </span><span class="c1"># chemin à adapter</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>sudo<span class="w"> </span>nano<span class="w"> </span>local.rules
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>local.rules<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>-r<span class="w"> </span>task9.pcap
+</code></pre></div>
+<p>(En production, le fichier est <code>/etc/snort/rules/local.rules</code>.)</p>
+<p>Entre deux questions, l'énoncé demande de <strong>vider le fichier <code>alert</code></strong> et de <strong>commenter l'ancienne règle</strong> avec <code>#</code>, pour ne pas mélanger les résultats :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>rm<span class="w"> </span>-f<span class="w"> </span>alert<span class="w"> </span>snort.log.*
+</code></pre></div>
+<h3 id="q1-filtrer-lip-id-35369">Q1 — Filtrer l'IP ID <code>35369</code><a class="headerlink" href="#q1-filtrer-lip-id-35369" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>alert icmp any any &lt;&gt; any any (msg:"IPID 35369"; id:35369; sid:100001; rev:1;)
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>sudo<span class="w"> </span>snort<span class="w"> </span>-c<span class="w"> </span>local.rules<span class="w"> </span>-A<span class="w"> </span>full<span class="w"> </span>-l<span class="w"> </span>.<span class="w"> </span>-r<span class="w"> </span>task9.pcap
+</code></pre></div>
+<p>L'alerte (fichier <code>alert</code>) indique le type de paquet (ICMP) → <strong><code>TIMESTAMP REQUEST</code></strong>.</p>
+<h3 id="q2-paquets-avec-le-flag-syn">Q2 — Paquets avec le flag SYN<a class="headerlink" href="#q2-paquets-avec-le-flag-syn" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>alert tcp any any &lt;&gt; any any (msg:"SYN"; flags:S; sid:100002; rev:1;)
+</code></pre></div>
+<p>→ <strong><code>1</code></strong> paquet détecté (lu dans le résumé : <code>Alerts</code>).</p>
+<h3 id="q3-paquets-avec-push-ack">Q3 — Paquets avec Push-Ack<a class="headerlink" href="#q3-paquets-avec-push-ack" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>alert tcp any any &lt;&gt; any any (msg:"PUSH-ACK"; flags:PA; sid:100003; rev:1;)
+</code></pre></div>
+<p>→ <strong><code>216</code></strong> paquets.</p>
+<h3 id="q4-paquets-udp-avec-meme-ip-source-et-destination">Q4 — Paquets UDP avec même IP source et destination<a class="headerlink" href="#q4-paquets-udp-avec-meme-ip-source-et-destination" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>alert udp any any &lt;&gt; any any (msg:"Same IP"; sameip; sid:100004; rev:1;)
+</code></pre></div>
+<p>→ <strong><code>7</code></strong> paquets.</p>
+<h3 id="q5-option-a-changer-apres-modification-dune-regle">Q5 — Option à changer après modification d'une règle<a class="headerlink" href="#q5-option-a-changer-apres-modification-dune-regle" title="Permanent link">&para;</a></h3>
+<p>Énoncé : <em>un analyste a modifié avec succès une règle existante, quelle option doit-il changer ensuite ?</em> C'est le numéro de révision : <strong><code>rev</code></strong>.</p>
+<h3 id="tableau-recapitulatif_3">Tableau récapitulatif<a class="headerlink" href="#tableau-recapitulatif_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Règle</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td><code>id:35369</code></td>
+<td><code>TIMESTAMP REQUEST</code></td>
+</tr>
+<tr>
+<td>Q2</td>
+<td><code>flags:S</code></td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>Q3</td>
+<td><code>flags:PA</code></td>
+<td><code>216</code></td>
+</tr>
+<tr>
+<td>Q4</td>
+<td><code>sameip</code> (UDP)</td>
+<td><code>7</code></td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>option à changer après modification</td>
+<td><code>rev</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="task-10-snort2-operation-logic-points-a-retenir">🧠 Task 10 — Snort2 Operation Logic : points à retenir<a class="headerlink" href="#task-10-snort2-operation-logic-points-a-retenir" title="Permanent link">&para;</a></h2>
+<p>Task de cours, sans question.</p>
+<h3 id="composants-de-snort">Composants de Snort<a class="headerlink" href="#composants-de-snort" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Composant</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Packet Decoder</strong></td>
+<td>Collecte les paquets et les prépare</td>
+</tr>
+<tr>
+<td><strong>Pre-processors</strong></td>
+<td>Organisent et modifient les paquets pour le moteur de détection</td>
+</tr>
+<tr>
+<td><strong>Detection Engine</strong></td>
+<td>Analyse les paquets en appliquant les règles</td>
+</tr>
+<tr>
+<td><strong>Logging and Alerting</strong></td>
+<td>Génère les logs et les alertes</td>
+</tr>
+<tr>
+<td><strong>Outputs and Plugins</strong></td>
+<td>Modules de sortie (syslog, MySQL...) et plugins</td>
+</tr>
+</tbody>
+</table>
+<h3 id="types-de-regles">Types de règles<a class="headerlink" href="#types-de-regles" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Community Rules</strong> : gratuites (GPLv2), sans inscription.</li>
+<li><strong>Registered Rules</strong> : gratuites, avec inscription, avec 30 jours de retard.</li>
+<li><strong>Subscriber Rules</strong> : payantes, mises à jour deux fois par semaine.</li>
+</ul>
+<p>Fichiers importants : <code>snort.conf</code> (configuration principale) et <code>local.rules</code> (règles de l'utilisateur).</p>
+<blockquote>
+<p>Ne jamais remplacer sa configuration existante : on la <strong>modifie à la main</strong> ou on met à jour les règles avec des outils dédiés, pour éviter erreurs et plantages.</p>
+</blockquote>
+<h3 id="lecture-de-snortconf">Lecture de <code>snort.conf</code><a class="headerlink" href="#lecture-de-snortconf" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>sudo<span class="w"> </span>gedit<span class="w"> </span>/etc/snort/snort.conf
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Contenu</th>
+<th>Exemples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>#1 Network variables</strong></td>
+<td>Périmètre de détection et chemins</td>
+<td><code>HOME_NET</code>, <code>EXTERNAL_NET</code>, <code>RULE_PATH</code></td>
+</tr>
+<tr>
+<td><strong>#2 Decoder</strong></td>
+<td>Mode IPS et DAQ</td>
+<td><code>config daq: afpacket</code>, <code>config daq_mode: inline</code></td>
+</tr>
+<tr>
+<td><strong>#6 Output plugins</strong></td>
+<td>Format des logs et alertes</td>
+<td><code>config logdir: /var/logs/snort</code></td>
+</tr>
+<tr>
+<td><strong>#7 Ruleset</strong></td>
+<td>Fichiers de règles à inclure</td>
+<td><code>include $RULE_PATH/local.rules</code></td>
+</tr>
+</tbody>
+</table>
+<p>Un <code>#</code> commente une ligne : il faut le retirer pour activer une règle ou une inclusion.</p>
+<h3 id="modules-daq">Modules DAQ<a class="headerlink" href="#modules-daq" title="Permanent link">&para;</a></h3>
+<p>Libraries d'entrée/sortie des paquets : <strong>PCAP</strong> (mode sniffer par défaut), <strong>Afpacket</strong> (mode inline/IPS), <strong>Ipq</strong>, <strong>Nfq</strong>, <strong>Ipfw</strong>, <strong>Dump</strong>. Les deux plus utilisés sont <code>pcap</code> et <code>afpacket</code>.</p>
+<p><strong>Réponse :</strong> aucune, cliquer sur <strong>Check</strong>.</p>
+<h2 id="task-11-conclusion">🏁 Task 11 — Conclusion<a class="headerlink" href="#task-11-conclusion" title="Permanent link">&para;</a></h2>
+<p>Aucune question. À retenir :</p>
+<ul>
+<li>Maîtriser les bases avant de créer des règles avancées.</li>
+<li>Ajouter les options <strong>une par une</strong> pour repérer les erreurs de syntaxe.</li>
+<li>Ne pas réinventer la roue : réutiliser ou adapter une règle existante.</li>
+<li><strong>Sauvegarder</strong> les fichiers de configuration avant de les modifier.</li>
+<li>Ne jamais supprimer une règle qui marche : la <strong>commenter</strong>.</li>
+<li><strong>Tester</strong> une règle avant de la passer en production.</li>
+</ul>
+<p>La room propose aussi la <strong>Snort cheat sheet</strong> officielle (PDF) et enchaîne sur <em>Snort Challenge – The Basics</em>.</p>
+<hr />
+<h2 id="recapitulatif-des-reponses">🗝️ Récapitulatif des réponses<a class="headerlink" href="#recapitulatif-des-reponses" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Question</th>
+<th>Réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>Machine locale (stop)</td>
+<td><code>HIPS</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Réseau local (détection)</td>
+<td><code>NIDS</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Machine locale (détection)</td>
+<td><code>HIDS</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Réseau local (stop)</td>
+<td><code>NIPS</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Détection d'anomalies</td>
+<td><code>NBA</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Type de NIPS (description officielle)</td>
+<td><code>full-blown</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Période d'entraînement NBA</td>
+<td><code>baselining</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Numéro de build</td>
+<td><code>149</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Règles chargées (<code>snort.conf</code>)</td>
+<td><code>4151</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Règles chargées (<code>snortv2.conf</code>)</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>—</td>
+<td><em>(Check)</em></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Port source</td>
+<td><code>3009</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>IP ID du 10e paquet</td>
+<td><code>49313</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Referer</td>
+<td><code>http://www.ethereal.com/development.html</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Ack du 8e paquet</td>
+<td><code>0x38AFFFF3</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Paquets TCP port 80</td>
+<td><code>41</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Méthodes HTTP GET</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Alertes <code>mx-1</code></td>
+<td><code>170</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>TCP Segments Queued</td>
+<td><code>18</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>HTTP response headers</td>
+<td><code>3</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Alertes <code>mx-1</code> + <code>snortv2</code></td>
+<td><code>68</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Alertes <code>mx-2</code></td>
+<td><code>340</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Paquets TCP <code>mx-2</code></td>
+<td><code>82</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Alertes <code>mx-2</code> + <code>mx-3</code></td>
+<td><code>1020</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>IP ID <code>35369</code></td>
+<td><code>TIMESTAMP REQUEST</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>SYN</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Push-Ack</td>
+<td><code>216</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>sameip</code> UDP</td>
+<td><code>7</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Option à changer après modification</td>
+<td><code>rev</code></td>
+</tr>
+<tr>
+<td>10 · 11</td>
+<td>—</td>
+<td><em>(Check)</em></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="points-cles">🎯 Points clés<a class="headerlink" href="#points-cles" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>-r</code> + <code>-n N</code></strong> est la méthode la plus fiable pour répondre aux questions du type "le N-ième paquet" : on limite la lecture et on regarde le dernier paquet affiché.</li>
+<li><strong>Les filtres BPF</strong> (<code>'tcp and port 80'</code>) marchent avec Snort comme avec <code>tcpdump</code>, sans toucher aux règles.</li>
+<li><strong>Config ≠ règles</strong> : <code>-c snort.conf</code> charge toute la chaîne (préprocesseurs, règles communautaires...), alors que <code>-c local.rules</code> ne teste que tes propres règles. D'où l'écart énorme d'alertes entre <code>snort.conf</code> (170) et <code>snortv2.conf</code> (68) sur le même PCAP.</li>
+<li><strong>Vider les logs entre deux essais</strong> : un fichier <code>alert</code> qui s'accumule fausse les comptes.</li>
+<li><strong><code>sid</code> unique</strong> pour chaque règle locale, et <strong><code>rev</code></strong> à incrémenter à chaque modification.</li>
+<li><strong><code>-A console</code></strong> pour itérer vite sur une règle, <strong><code>-A full -l .</code></strong> quand on veut un fichier d'alertes détaillé.</li>
+<li><strong>IDS vs IPS</strong> : la détection n'est qu'une action (<code>alert</code>). Le blocage demande le mode inline (<code>-Q</code>) et des actions <code>drop</code>/<code>reject</code>.</li>
+</ul>
+<hr />
+<p><a href="../../">⬅️ Précédent</a> · <a href="../../">🏠 Index TryHackMe</a> · <a href="../../">➡️ Suivant</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Pied de page" >
+        
+          
+          <a href="../../" class="md-footer__link md-footer__link--prev" aria-label="Précédent: Vue d ensemble">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Précédent
+              </span>
+              <div class="md-ellipsis">
+                Vue d ensemble
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../../web-security/portswigger/" class="md-footer__link md-footer__link--next" aria-label="Suivant: PortSwigger Labs">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Suivant
+              </span>
+              <div class="md-ellipsis">
+                PortSwigger Labs
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      CryptoGate - Writeups a but educatif - machines HTB retired uniquement
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/CryptoGate-hub" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://profile.hackthebox.com/profile/01a0b5a2-c536-7155-aea6-dbc22da51097" target="_blank" rel="noopener" title="profile.hackthebox.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m10 17-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9m-6-8L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.highlight", "search.suggest", "content.code.copy", "toc.integrate"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copi\u00e9 dans le presse-papier", "clipboard.copy": "Copier dans le presse-papier", "search.result.more.one": "1 de plus sur cette page", "search.result.more.other": "# de plus sur cette page", "search.result.none": "Aucun document trouv\u00e9", "search.result.one": "1 document trouv\u00e9", "search.result.other": "# documents trouv\u00e9s", "search.result.placeholder": "Taper pour d\u00e9marrer la recherche", "search.result.term.missing": "Non trouv\u00e9", "select.version": "S\u00e9lectionner la version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
