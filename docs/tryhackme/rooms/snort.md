@@ -598,4 +598,3 @@ La room propose aussi la **Snort cheat sheet** officielle (PDF) et enchaîne sur
 
 ---
 
-[⬅️ Précédent](../index.md) · [🏠 Index TryHackMe](../index.md) · [➡️ Suivant](../index.md)
