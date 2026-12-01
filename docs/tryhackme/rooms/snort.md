@@ -1,4 +1,4 @@
-[🏠 Accueil](../../README.md) › [TryHackMe](../README.md) › Snort
+[🏠 Accueil](../../index.md) › [TryHackMe](../index.md) › Snort
 
 # 🐷 TryHackMe — Snort
 
@@ -37,7 +37,7 @@ flowchart LR
 
 ---
 
-## 🔎 Task 2-4 — Mise en place et première interaction
+## 🔎 Task 2 — Mise en place de la VM
 
 ### Environnement
 
@@ -48,7 +48,43 @@ cd ~/Desktop/Task-Exercises
 ls
 ```
 
-Un **générateur de trafic** est disponible sur le bureau : il sert à produire du trafic pour chaque exercice (on choisit `TASK-X Exercise` dans le menu).
+Un **générateur de trafic** est disponible dans `Task-Exercises`. Il sert à produire du trafic pour chaque exercice : on le lance avec `sudo`, un menu s'ouvre, on choisit `TASK-X Exercise`, puis un terminal affiche le flux.
+
+```bash
+sudo ./traffic-generator.sh
+```
+
+> Chaque flux est prévu pour **un exercice précis** : lance Snort **avant** le script, et ne coupe pas Snort tant que le script n'est pas terminé.
+
+Le dossier `Task-Exercises` contient deux sous-dossiers : `Config-Sample` (exemples de fichiers de configuration, Snort est installé dans `/etc/snort`) et `Exercise-Files` (un dossier par task avec pcap, logs et règles).
+
+---
+
+## 🛡️ Task 3 — Introduction à IDS/IPS
+
+Task de cours avec 7 questions. Les notions à retenir :
+
+| Sigle | Signification | Rôle |
+|---|---|---|
+| **HIDS** | Host-based IDS | Détecte sur **une machine** |
+| **NIDS** | Network-based IDS | Détecte sur **le réseau** |
+| **HIPS** | Host-based IPS | Détecte **et bloque** sur une machine |
+| **NIPS** | Network-based IPS | Détecte **et bloque** sur le réseau |
+| **NBA** | Network Behaviour Analysis | Détecte les **anomalies** par rapport à un comportement normal |
+
+| Question | Réponse |
+|---|---|
+| Type qui arrête les menaces sur une machine locale | `HIPS` |
+| Type qui détecte les menaces sur un réseau local | `NIDS` |
+| Type qui détecte les menaces sur une machine locale | `HIDS` |
+| Type qui arrête les menaces sur un réseau local | `NIPS` |
+| Solution qui détecte les anomalies sur le réseau | `NBA` |
+| Selon la description officielle, quel type de NIPS est Snort ? | `full-blown` |
+| Autre nom de la période d'entraînement du NBA | `baselining` |
+
+---
+
+## 🔎 Task 4 — Première interaction avec Snort
 
 ### Vérifier la version de Snort
 
@@ -56,7 +92,7 @@ Un **générateur de trafic** est disponible sur le bureau : il sert à produire
 snort -V
 ```
 
-`-V` affiche la version et le numéro de build. <!-- À vérifier sur ta VM -->
+`-V` affiche la version et le numéro de build (ligne `Version 2.9.7.0 GRE (Build ...)`).
 
 ### Tester une configuration
 
@@ -79,9 +115,9 @@ sudo snort -c /etc/snort/snortv2.conf -T
 
 | Question | Commande | Réponse |
 |---|---|---|
-| Numéro de build | `snort -V` | <!-- à compléter : 149 ? --> |
-| Règles chargées (`snort.conf`) | `snort -c /etc/snort/snort.conf -T` | <!-- à compléter : 4151 ? --> |
-| Règles chargées (`snortv2.conf`) | `snort -c /etc/snort/snortv2.conf -T` | <!-- à compléter : 1 ? --> |
+| Numéro de build | `snort -V` | `149` |
+| Règles chargées (`snort.conf`) | `snort -c /etc/snort/snort.conf -T` | `4151` |
+| Règles chargées (`snortv2.conf`) | `snort -c /etc/snort/snortv2.conf -T` | `1` |
 
 ---
 
@@ -156,12 +192,11 @@ ls
 Snort a créé un dossier par adresse IP. Dans chaque dossier, un fichier par flux, nommé `PROTO:portsrc-portdst` (par exemple `UDP:3009-53`).
 
 ```bash
-cd <dossier_ip>
+cd 145.254.160.237
 ls
-cat <fichier>
 ```
 
-**Q1 — Port source : `3009`** (visible dans le nom du fichier UDP et dans le contenu du log).
+**Q1 — Port source utilisé pour joindre le port 53 : `3009`** (fichier `UDP:3009-53`).
 
 ### Lire un log binaire
 
@@ -376,7 +411,7 @@ action proto IP  port dir IP port         options
 | Option | Rôle |
 |---|---|
 | `msg` | Message affiché dans l'alerte |
-| `sid` | Identifiant unique de la règle (≥ 1 000 000 réservé aux règles communautaires, utiliser **100001+** pour les règles locales) |
+| `sid` | Identifiant unique : `≤ 99` réservés, `100–999 999` règles livrées avec Snort, `≥ 1 000 000` règles créées par l'utilisateur (la room utilise `100001+` dans ses exemples) |
 | `rev` | **Numéro de révision** de la règle (versionnage) |
 | `id` | Champ IP ID |
 | `flags` | Flags TCP (`S`, `A`, `PA`, `F`...) |
@@ -386,21 +421,19 @@ action proto IP  port dir IP port         options
 
 ### Où écrire les règles
 
-```bash
-sudo nano /etc/snort/rules/local.rules
-```
-
-On teste ensuite uniquement ces règles sur la capture :
+Dans la room, le dossier `TASK-9` contient déjà un `local.rules` et le `task9.pcap`. On édite ce fichier, puis on teste **uniquement ces règles** sur la capture :
 
 ```bash
 cd ~/Desktop/Task-Exercises/Exercise-Files/TASK-9   # chemin à adapter
-sudo snort -c /etc/snort/rules/local.rules -r task9.pcap -A console
+sudo nano local.rules
+sudo snort -c local.rules -A full -l . -r task9.pcap
 ```
 
-Pour repartir de zéro entre chaque question :
+(En production, le fichier est `/etc/snort/rules/local.rules`.)
+
+Entre deux questions, l'énoncé demande de **vider le fichier `alert`** et de **commenter l'ancienne règle** avec `#`, pour ne pas mélanger les résultats :
 
 ```bash
-sudo truncate -s 0 /etc/snort/rules/local.rules
 rm -f alert snort.log.*
 ```
 
@@ -411,10 +444,10 @@ alert icmp any any <> any any (msg:"IPID 35369"; id:35369; sid:100001; rev:1;)
 ```
 
 ```bash
-sudo snort -c /etc/snort/rules/local.rules -r task9.pcap -A console
+sudo snort -c local.rules -A full -l . -r task9.pcap
 ```
 
-L'alerte indique le type de paquet (ICMP) → **`TIMESTAMP REQUEST`**.
+L'alerte (fichier `alert`) indique le type de paquet (ICMP) → **`TIMESTAMP REQUEST`**.
 
 ### Q2 — Paquets avec le flag SYN
 
@@ -440,9 +473,9 @@ alert udp any any <> any any (msg:"Same IP"; sameip; sid:100004; rev:1;)
 
 → **`7`** paquets.
 
-### Q5 — Option de versionnage
+### Q5 — Option à changer après modification d'une règle
 
-Question de cours : l'option qui sert à numéroter les versions d'une règle est **`rev`**. <!-- À relire avec l'énoncé exact de ta VM -->
+Énoncé : *un analyste a modifié avec succès une règle existante, quelle option doit-il changer ensuite ?* C'est le numéro de révision : **`rev`**.
 
 ### Tableau récapitulatif
 
@@ -452,24 +485,67 @@ Question de cours : l'option qui sert à numéroter les versions d'une règle es
 | Q2 | `flags:S` | `1` |
 | Q3 | `flags:PA` | `216` |
 | Q4 | `sameip` (UDP) | `7` |
-| Q5 | option de version | `rev` |
+| Q5 | option à changer après modification | `rev` |
 
 ---
 
 ## 🧠 Task 10 — Snort2 Operation Logic : points à retenir
 
-Task de synthèse, sans question. Les points importants :
+Task de cours, sans question.
 
-- Snort peut tourner **en mode IDS** (détecte) ou **IPS** (bloque), selon l'action de la règle et la façon dont il est déployé.
-- Il existe plusieurs **jeux de règles** : communautaires, enregistrés, abonnés, et **règles locales** (`local.rules`) pour les besoins propres.
-- Toujours **tester** une config avec `-T` avant de la mettre en production.
-- Les règles sont lues **dans l'ordre** du fichier de configuration.
+### Composants de Snort
+
+| Composant | Rôle |
+|---|---|
+| **Packet Decoder** | Collecte les paquets et les prépare |
+| **Pre-processors** | Organisent et modifient les paquets pour le moteur de détection |
+| **Detection Engine** | Analyse les paquets en appliquant les règles |
+| **Logging and Alerting** | Génère les logs et les alertes |
+| **Outputs and Plugins** | Modules de sortie (syslog, MySQL...) et plugins |
+
+### Types de règles
+
+- **Community Rules** : gratuites (GPLv2), sans inscription.
+- **Registered Rules** : gratuites, avec inscription, avec 30 jours de retard.
+- **Subscriber Rules** : payantes, mises à jour deux fois par semaine.
+
+Fichiers importants : `snort.conf` (configuration principale) et `local.rules` (règles de l'utilisateur).
+
+> Ne jamais remplacer sa configuration existante : on la **modifie à la main** ou on met à jour les règles avec des outils dédiés, pour éviter erreurs et plantages.
+
+### Lecture de `snort.conf`
+
+```bash
+sudo gedit /etc/snort/snort.conf
+```
+
+| Étape | Contenu | Exemples |
+|---|---|---|
+| **#1 Network variables** | Périmètre de détection et chemins | `HOME_NET`, `EXTERNAL_NET`, `RULE_PATH` |
+| **#2 Decoder** | Mode IPS et DAQ | `config daq: afpacket`, `config daq_mode: inline` |
+| **#6 Output plugins** | Format des logs et alertes | `config logdir: /var/logs/snort` |
+| **#7 Ruleset** | Fichiers de règles à inclure | `include $RULE_PATH/local.rules` |
+
+Un `#` commente une ligne : il faut le retirer pour activer une règle ou une inclusion.
+
+### Modules DAQ
+
+Libraries d'entrée/sortie des paquets : **PCAP** (mode sniffer par défaut), **Afpacket** (mode inline/IPS), **Ipq**, **Nfq**, **Ipfw**, **Dump**. Les deux plus utilisés sont `pcap` et `afpacket`.
 
 **Réponse :** aucune, cliquer sur **Check**.
 
 ## 🏁 Task 11 — Conclusion
 
-Aucune question, cliquer sur **Check**.
+Aucune question. À retenir :
+
+- Maîtriser les bases avant de créer des règles avancées.
+- Ajouter les options **une par une** pour repérer les erreurs de syntaxe.
+- Ne pas réinventer la roue : réutiliser ou adapter une règle existante.
+- **Sauvegarder** les fichiers de configuration avant de les modifier.
+- Ne jamais supprimer une règle qui marche : la **commenter**.
+- **Tester** une règle avant de la passer en production.
+
+La room propose aussi la **Snort cheat sheet** officielle (PDF) et enchaîne sur *Snort Challenge – The Basics*.
 
 ---
 
@@ -477,6 +553,16 @@ Aucune question, cliquer sur **Check**.
 
 | Task | Question | Réponse |
 |---|---|---|
+| 3 | Machine locale (stop) | `HIPS` |
+| 3 | Réseau local (détection) | `NIDS` |
+| 3 | Machine locale (détection) | `HIDS` |
+| 3 | Réseau local (stop) | `NIPS` |
+| 3 | Détection d'anomalies | `NBA` |
+| 3 | Type de NIPS (description officielle) | `full-blown` |
+| 3 | Période d'entraînement NBA | `baselining` |
+| 4 | Numéro de build | `149` |
+| 4 | Règles chargées (`snort.conf`) | `4151` |
+| 4 | Règles chargées (`snortv2.conf`) | `1` |
 | 5 | — | *(Check)* |
 | 6 | Port source | `3009` |
 | 6 | IP ID du 10e paquet | `49313` |
@@ -495,7 +581,7 @@ Aucune question, cliquer sur **Check**.
 | 9 | SYN | `1` |
 | 9 | Push-Ack | `216` |
 | 9 | `sameip` UDP | `7` |
-| 9 | Option de version | `rev` |
+| 9 | Option à changer après modification | `rev` |
 | 10 · 11 | — | *(Check)* |
 
 ---
@@ -512,4 +598,4 @@ Aucune question, cliquer sur **Check**.
 
 ---
 
-[⬅️ Précédent](../README.md) · [🏠 Index TryHackMe](../README.md) · [➡️ Suivant](../README.md)
+[⬅️ Précédent](../index.md) · [🏠 Index TryHackMe](../index.md) · [➡️ Suivant](../index.md)

@@ -1,4 +1,4 @@
-﻿site_name: CryptoGate - Cyber Writeups
+site_name: CryptoGate - Cyber Writeups
 site_url: https://cryptogate-hub.github.io/cyber-writeups
 site_description: Writeups HTB - PortSwigger - pwn.college - CTF
 site_author: CryptoGate
@@ -119,6 +119,9 @@ nav:
       - SpookyPass: htb/challenges/spookypass.md
       - The Puppet Master: htb/challenges/the-puppet-master.md
       - WebVault Time Machine: htb/challenges/webvault-time-machine.md
+  - TryHackMe:
+    - Vue d ensemble: tryhackme/index.md
+    - Snort: tryhackme/rooms/snort.md
   - Web Security:
     - PortSwigger Labs: web-security/portswigger/index.md
     - Notes perso: web-security/notes-perso.md
